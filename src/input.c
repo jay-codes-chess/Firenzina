@@ -133,6 +133,12 @@ UCItype UCIOptions[256] =
     { "Exchange_Imbalance", "Eval", UCISpin, 0, MAX_EXCHANGE_IMBALANCE, DEFAULT_EXCHANGE_IMBALANCE, &ExchangeImbalance, NULL },
     { "Rookless_Ending", "Eval", UCISpin, 0, MAX_ROOKLESS_ENDING, DEFAULT_ROOKLESS_ENDING, &RooklessEnding, NULL },
     { "Elephantiasis", "Eval", UCISpin, 0, MAX_ELEPHANTIASIS, DEFAULT_ELEPHANTIASIS, &Elephantiasis, NULL },
+// Weiss ports (TerjeKir/weiss)
+    { "Pawn_Phalanx", "Eval", UCISpin, 0, MAX_PHALANX_WEIGHT, DEFAULT_PHALANX_WEIGHT, &PhalanxWeight, NULL },
+    { "Pawn_Support", "Eval", UCISpin, 0, MAX_SUPPORT_WEIGHT, DEFAULT_SUPPORT_WEIGHT, &SupportWeight, NULL },
+    { "Push_Threat", "Eval", UCISpin, 0, MAX_PUSH_THREAT_WEIGHT, DEFAULT_PUSH_THREAT_WEIGHT, &PushThreatWeight, NULL },
+    { "NB_Behind_Pawn", "Eval", UCISpin, 0, MAX_NB_BEHIND_PAWN_WEIGHT, DEFAULT_NB_BEHIND_PAWN_WEIGHT, &NBBehindPawnWeight, NULL },
+    { "King_Line", "Eval", UCISpin, 0, MAX_KING_LINE_WEIGHT, DEFAULT_KING_LINE_WEIGHT, &KingLineWeight, NULL },
 // Lazy Eval
 	{ "Lazy_Eval_Min", "Search", UCISpin, 1, MAX_LAZY_EVAL_MIN, DEFAULT_LAZY_EVAL_MIN, &LazyEvalMin, NULL },
 	{ "Lazy_Eval_Max", "Search", UCISpin, 1, MAX_LAZY_EVAL_MAX, DEFAULT_LAZY_EVAL_MAX, &LazyEvalMax, NULL },

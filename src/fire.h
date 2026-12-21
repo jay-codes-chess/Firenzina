@@ -284,6 +284,18 @@ along with this program. If not, see http://www.gnu.org/licenses/.
 #define DEFAULT_ELEPHANTIASIS 10         // queen loses value per enemy minor piece (H.G. Muller)
 #define MAX_ELEPHANTIASIS 64
 
+// firenzina-jc (round 3, ported from Weiss by Terje Kirstihagen)
+#define DEFAULT_PHALANX_WEIGHT 16        // two pawns side by side on the same rank
+#define MAX_PHALANX_WEIGHT 64
+#define DEFAULT_SUPPORT_WEIGHT 16        // pawns defended by pawns
+#define MAX_SUPPORT_WEIGHT 64
+#define DEFAULT_PUSH_THREAT_WEIGHT 16    // a pawn push that would hit a piece
+#define MAX_PUSH_THREAT_WEIGHT 64
+#define DEFAULT_NB_BEHIND_PAWN_WEIGHT 16 // knight/bishop tucked behind its own pawn
+#define MAX_NB_BEHIND_PAWN_WEIGHT 64
+#define DEFAULT_KING_LINE_WEIGHT 16      // open queen-lines leaving the king
+#define MAX_KING_LINE_WEIGHT 64
+
 #include "win-linux.h"
 #include "hash.h"
 
@@ -420,6 +432,11 @@ int BishopVsKnightWeight;
 int ExchangeImbalance;   // Petrosian bundle (from Maestro's A_EXC)
 int RooklessEnding;
 int Elephantiasis;       // queen vs many minors (from Maestro's W_Elephantiasis)
+int PhalanxWeight;       // Weiss ports
+int SupportWeight;
+int PushThreatWeight;
+int NBBehindPawnWeight;
+int KingLineWeight;
 int SpaceWeight;
 int TropismWeight;
 int TempoBonus;

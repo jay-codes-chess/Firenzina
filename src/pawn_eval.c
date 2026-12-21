@@ -567,6 +567,37 @@ void PawnEval(typePos *Position, typePawnEval *Result)
         Value -= KingOO;
     if (Position->Dyn->oo & 8)
         Value -= KingOOO;
+    // firenzina-jc: pawn phalanx (Weiss) — two pawns side by side on the same rank hold
+    // each other up; the further the pair has advanced, the stronger it is.
+    if (PhalanxWeight)
+        {
+        uint64 ph = ((wBitboardP & ~FileA) >> 1) & wBitboardP;
+        while (ph)
+            {
+            b = BSF(ph);
+            BitClear(b, ph);
+            rank = Rank(b);
+            Value += ((PhalanxMG[rank] * PhalanxWeight) >> 4) * 65536
+                   + ((PhalanxEG[rank] * PhalanxWeight) >> 4);
+            }
+        ph = ((bBitboardP & ~FileA) >> 1) & bBitboardP;
+        while (ph)
+            {
+            b = BSF(ph);
+            BitClear(b, ph);
+            rank = 7 - Rank(b);
+            Value -= ((PhalanxMG[rank] * PhalanxWeight) >> 4) * 65536
+                   + ((PhalanxEG[rank] * PhalanxWeight) >> 4);
+            }
+        }
+    // firenzina-jc: pawns defended by pawns (Weiss PawnSupport) — the pawn chain's strength
+    if (SupportWeight)
+        {
+        uint64 wpa = ((wBitboardP & ~FileA) << 7) | ((wBitboardP & ~FileH) << 9);
+        uint64 bpa = ((bBitboardP & ~FileH) >> 7) | ((bBitboardP & ~FileA) >> 9);
+        Value += POPCNT(wBitboardP & wpa) * PawnSupportScore;
+        Value -= POPCNT(bBitboardP & bpa) * PawnSupportScore;
+        }
     // firenzina-jc: wing majorities (queenside a-c, kingside f-h), both colours
     if (MajorityWeight)
         {

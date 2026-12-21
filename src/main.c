@@ -98,6 +98,11 @@ void InitGlobals()
     ExchangeImbalance = DEFAULT_EXCHANGE_IMBALANCE;
     RooklessEnding = DEFAULT_ROOKLESS_ENDING;
     Elephantiasis = DEFAULT_ELEPHANTIASIS;
+    PhalanxWeight = DEFAULT_PHALANX_WEIGHT;
+    SupportWeight = DEFAULT_SUPPORT_WEIGHT;
+    PushThreatWeight = DEFAULT_PUSH_THREAT_WEIGHT;
+    NBBehindPawnWeight = DEFAULT_NB_BEHIND_PAWN_WEIGHT;
+    KingLineWeight = DEFAULT_KING_LINE_WEIGHT;
     SpaceWeight = DEFAULT_SPACE_WEIGHT;
     TropismWeight = DEFAULT_TROPISM_WEIGHT;
     TempoBonus = DEFAULT_TEMPO_BONUS;

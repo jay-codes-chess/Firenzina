@@ -120,3 +120,17 @@ Elephantiasis (firenzina-jc, H.G. Muller via Maestro's W_Elephantiasis)
 | `Elephantiasis` | 10      | a queen loses 10 cp per ENEMY minor piece (mg and eg): Q vs two minors = −20, Q vs one minor = −10. Minors cover the squares the queen wants. |
 
 Verified with `eval`: Q vs N+B → 195 with the term off, 175 at the default (−20), 155 at 20.
+
+Weiss ports (firenzina-jc, from TerjeKir/weiss evaluate.c)
+---------------------------------------------------------
+| UCI option       | default | what it knows |
+|------------------|---------|---------------|
+| `Pawn_Phalanx`   | 16      | two pawns side by side on the same rank, rank-indexed (Weiss PawnPhalanx: rank 2..6 -> mg/eg 10/-2 ... 231/367) — the pair supports its own advance. |
+| `Pawn_Support`   | 16      | per pawn defended by another pawn (Weiss PawnSupport 22/17). |
+| `Push_Threat`    | 16      | a pawn that can step forward and then hit a piece (Weiss PushThreat 25/6). |
+| `NB_Behind_Pawn` | 16      | knight/bishop tucked directly behind its own pawn (Weiss NBBehindPawn 9/32). |
+| `King_Line`      | 16      | Weiss KingLineDanger table: open queen-lines from the king (blocked only by own pieces and pawns), 0..27 lines -> mg/eg penalty up to -172/+9. |
+
+Confirmed firing with `eval`: phalanx c5+d5 +167, support c3-by-b2 +23, push threat b5->b6
+hitting Nc7 +3, Ne2 behind e3 +23, open-king position (13 lines vs 3) -26. Mirror symmetry
+unchanged (1-2 cp pre-existing residue).

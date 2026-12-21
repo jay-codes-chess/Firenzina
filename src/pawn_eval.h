@@ -54,6 +54,11 @@ along with this program. If not, see http://www.gnu.org/licenses/.
 /* firenzina-jc: wing pawn majority (3v2, 4v3 on one wing, not doubled) */
 #define MajorityBonus Score(MajorityWeight, MajorityWeight + (MajorityWeight >> 1))
 
+/* firenzina-jc: Weiss pawn tables (Terje Kirstihagen, evaluate.c) — mg/eg per relative rank */
+static const int PhalanxMG[8] = { 0, 10, 20, 35, 72, 231, 168, 0 };
+static const int PhalanxEG[8] = { 0,  0, 14, 37, 121, 367, 394, 0 };
+#define PawnSupportScore Score((22 * SupportWeight) >> 4, (17 * SupportWeight) >> 4)
+
 typedef struct
 	{
 	uint64 Edge, Middle, Center;

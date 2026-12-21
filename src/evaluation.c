@@ -359,6 +359,15 @@ static int KingTropism(uint64 attackers, int enemyKing)
     return (total * TropismWeight) >> 4;
     }
 
+/* firenzina-jc: Weiss KingLineDanger table (mg / eg per number of open queen-lines
+   leaving the king; index 0..27). Negative = the king is in danger. */
+static const int KingLineMG[28] =
+    { 0, 0, 15, 11, -16, -25, -29, -37, -48, -67, -67, -80, -85, -97, -109,
+     -106, -116, -123, -126, -131, -138, -155, -149, -172, -148, -134, -130, -135 };
+static const int KingLineEG[28] =
+    { 0, 0, 0, 21, 35, 30, 29, 38, 41, 43, 40, 43, 43, 44, 46,
+      41, 41, 37, 34, 29, 28, 26, 23, 9, -8, -26, -32, -34 };
+
 /* firenzina-jc: turn a passed-file mask (one bit per file) into a file bitboard */
 static uint64 PassedFileMask(uint8 fm)
     {
@@ -577,6 +586,27 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
         {
         Value += POPCNT(SpaceMaskWhite & ~bPatt & ~wBitboardP) * SpaceSquare;
         Value -= POPCNT(SpaceMaskBlack & ~wPatt & ~bBitboardP) * SpaceSquare;
+        }
+    // firenzina-jc: push threats (Weiss PushThreat) — a pawn that can step forward and
+    // then hit a piece is a threat the opponent has to answer right now.
+    if (PushThreatWeight)
+        {
+        uint64 wp = (wBitboardP << 8) & ~Position->OccupiedBW;
+        uint64 bp = (bBitboardP >> 8) & ~Position->OccupiedBW;
+        uint64 wpa = ((wp & ~FileA) << 7) | ((wp & ~FileH) << 9);
+        uint64 bpa = ((bp & ~FileH) >> 7) | ((bp & ~FileA) >> 9);
+        Value += POPCNT(wpa & (bBitboardN | bBitboardB | bBitboardR | bBitboardQ))
+               * Score((25 * PushThreatWeight) >> 4, (6 * PushThreatWeight) >> 4);
+        Value -= POPCNT(bpa & (wBitboardN | wBitboardB | wBitboardR | wBitboardQ))
+               * Score((25 * PushThreatWeight) >> 4, (6 * PushThreatWeight) >> 4);
+        }
+    // firenzina-jc: minor behind its own pawn (Weiss NBBehindPawn) — a knight or bishop
+    // tucked directly behind a pawn is protected and hard to hit.
+    if (NBBehindPawnWeight)
+        {
+        int k = (9 * NBBehindPawnWeight) >> 4, e = (32 * NBBehindPawnWeight) >> 4;
+        Value += POPCNT((wBitboardP >> 8) & (wBitboardN | wBitboardB)) * Score(k, e);
+        Value -= POPCNT((bBitboardP << 8) & (bBitboardN | bBitboardB)) * Score(k, e);
         }
     if (wPatt & bKatt)
         bKhit = HitP;
@@ -1332,6 +1362,22 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
                 Value += Queen7thEnd;
             Value -= RankQueenEnd[7 - rank];
             }
+        }
+    // firenzina-jc: king on open lines (Weiss KingLineDanger) — count the queen-line
+    // squares leaving each king that are not blocked by its own pieces or any pawn: the
+    // more open lines, the more dangerous the king's position.
+    if (KingLineWeight)
+        {
+        uint64 occW = wBitboardOcc | bBitboardP;
+        uint64 occB = bBitboardOcc | wBitboardP;
+        int cw = POPCNT((AttBocc(wKs, occW) | AttRocc(wKs, occW)) & ~0xFFULL);
+        int cb = POPCNT((AttBocc(bKs, occB) | AttRocc(bKs, occB)) & ~0xFF00000000000000ULL);
+        if (cw > 27) cw = 27;
+        if (cb > 27) cb = 27;
+        Value += ((KingLineMG[cw] * KingLineWeight) >> 4) * 65536
+               + ((KingLineEG[cw] * KingLineWeight) >> 4);
+        Value -= ((KingLineMG[cb] * KingLineWeight) >> 4) * 65536
+               + ((KingLineEG[cb] * KingLineWeight) >> 4);
         }
     // firenzina-jc: exchange imbalance (Petrosian bundle, ported from Maestro's A_EXC).
     // A rook for a minor is the classic positional sacrifice: the side that is UP the
