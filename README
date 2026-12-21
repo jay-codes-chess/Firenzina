@@ -112,3 +112,11 @@ Maestro's "Petrosian bundle" bring-up, added as two more UCI `Eval` options:
 Checked with `eval`: exchange position moves −20 (0 → 20 → 50 scales 456 → 436 → 406),
 rookless ending −175 (phase-scaled eg), and the term is correctly waived when the
 rookless side owns a 6th-rank passed pawn.
+
+Elephantiasis (firenzina-jc, H.G. Muller via Maestro's W_Elephantiasis)
+-----------------------------------------------------------------------
+| UCI option      | default | what it knows |
+|-----------------|---------|---------------|
+| `Elephantiasis` | 10      | a queen loses 10 cp per ENEMY minor piece (mg and eg): Q vs two minors = −20, Q vs one minor = −10. Minors cover the squares the queen wants. |
+
+Verified with `eval`: Q vs N+B → 195 with the term off, 175 at the default (−20), 155 at 20.

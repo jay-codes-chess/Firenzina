@@ -97,6 +97,7 @@ void InitGlobals()
     BishopVsKnightWeight = DEFAULT_BISHOP_VS_KNIGHT_WEIGHT;
     ExchangeImbalance = DEFAULT_EXCHANGE_IMBALANCE;
     RooklessEnding = DEFAULT_ROOKLESS_ENDING;
+    Elephantiasis = DEFAULT_ELEPHANTIASIS;
     SpaceWeight = DEFAULT_SPACE_WEIGHT;
     TropismWeight = DEFAULT_TROPISM_WEIGHT;
     TempoBonus = DEFAULT_TEMPO_BONUS;

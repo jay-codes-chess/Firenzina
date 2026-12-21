@@ -1368,6 +1368,18 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
                 Value -= whiteRookless ? RooklessEndingScore : -RooklessEndingScore;
             }
         }
+    // firenzina-jc: elephantiasis (H.G. Muller, via Maestro's W_Elephantiasis). A queen
+    // loses value per enemy minor piece: knights and bishops cover the squares a queen
+    // wants, so Q vs several minors is worth less than raw material claims.
+    if (Elephantiasis)
+        {
+        int wq = POPCNT(wBitboardQ), bq = POPCNT(bBitboardQ);
+        int wMin = POPCNT(wBitboardN | wBitboardB), bMin = POPCNT(bBitboardN | bBitboardB);
+        if (wq && bMin)
+            Value -= Score(Elephantiasis * wq * bMin, Elephantiasis * wq * bMin);
+        if (bq && wMin)
+            Value += Score(Elephantiasis * bq * wMin, Elephantiasis * bq * wMin);
+        }
     // firenzina-jc: bishop vs knight — the bishop is the better piece when the pawns are
     // traded off (open lines for its long range), the knight when the position is closed.
     // Scored only when the minors really are a clean single bishop against a single knight.
