@@ -359,6 +359,17 @@ static int KingTropism(uint64 attackers, int enemyKing)
     return (total * TropismWeight) >> 4;
     }
 
+/* firenzina-jc: turn a passed-file mask (one bit per file) into a file bitboard */
+static uint64 PassedFileMask(uint8 fm)
+    {
+    uint64 m = 0;
+    int f;
+    for (f = 0; f < 8; f++)
+        if (fm & (1 << f))
+            m |= FileArray[f];
+    return m;
+    }
+
 void Eval(typePos *Position, int min, int max, int move, int depth)
     {
     typePawnEval *PawnPointer;
@@ -1320,6 +1331,41 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
             if (rank == R2 && bBitboardQ & OpenFileB[b])
                 Value += Queen7thEnd;
             Value -= RankQueenEnd[7 - rank];
+            }
+        }
+    // firenzina-jc: exchange imbalance (Petrosian bundle, ported from Maestro's A_EXC).
+    // A rook for a minor is the classic positional sacrifice: the side that is UP the
+    // exchange gets a small discount (20 cp by default) and the sacrificer the matching
+    // credit, so the sac is priced honestly. The positional compensation itself still has
+    // to come from the normal terms (open files, bishop pair, outposts, king attack).
+    if (ExchangeImbalance)
+        {
+        int minorBalance = POPCNT(wBitboardN | wBitboardB) - POPCNT(bBitboardN | bBitboardB);
+        int majorBalance = POPCNT(wBitboardR) - POPCNT(bBitboardR)
+                         + 2 * POPCNT(wBitboardQ) - 2 * POPCNT(bBitboardQ);
+        if (minorBalance == -1 && majorBalance == 1)
+            Value -= ExchangeImbalanceScore;      /* White up the exchange */
+        else if (minorBalance == 1 && majorBalance == -1)
+            Value += ExchangeImbalanceScore;      /* White down the exchange */
+        }
+    // firenzina-jc: rookless ending (from Maestro's ROOKLESS_ENDING_EG). After an exchange
+    // sac and a last-rook trade the rookless side sits on R vs 1 minor with no queens —
+    // normally a lost ending. Fire ONLY on the exact shape; waived when the rookless side
+    // has a passed pawn on the 6th rank or beyond (that outweighs the rook).
+    if (RooklessEnding && !wBitboardQ && !bBitboardQ)
+        {
+        int wR = POPCNT(wBitboardR), bR = POPCNT(bBitboardR);
+        if ((wR == 0 && bR == 1) || (bR == 0 && wR == 1))
+            {
+            int whiteRookless = (wR == 0);
+            int extra = whiteRookless
+                      ? POPCNT(wBitboardN | wBitboardB) - POPCNT(bBitboardN | bBitboardB)
+                      : POPCNT(bBitboardN | bBitboardB) - POPCNT(wBitboardN | wBitboardB);
+            uint64 rless = whiteRookless ? wBitboardP : bBitboardP;
+            uint64 sixth = whiteRookless ? Ranks678 : Ranks123;
+            uint8 fm = whiteRookless ? PawnInfo->wPassedFiles : PawnInfo->bPassedFiles;
+            if (extra == 1 && !(rless & sixth & PassedFileMask(fm)))
+                Value -= whiteRookless ? RooklessEndingScore : -RooklessEndingScore;
             }
         }
     // firenzina-jc: bishop vs knight — the bishop is the better piece when the pawns are

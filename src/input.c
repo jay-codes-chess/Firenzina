@@ -129,6 +129,9 @@ UCItype UCIOptions[256] =
     { "Rook_Lift", "Eval", UCISpin, 0, MAX_ROOK_LIFT_WEIGHT, DEFAULT_ROOK_LIFT_WEIGHT, &RookLiftWeight, NULL },
     { "Rook_Queen_Battery", "Eval", UCISpin, 0, MAX_BATTERY_WEIGHT, DEFAULT_BATTERY_WEIGHT, &BatteryWeight, NULL },
     { "Bishop_Vs_Knight", "Eval", UCISpin, 0, MAX_BISHOP_VS_KNIGHT_WEIGHT, DEFAULT_BISHOP_VS_KNIGHT_WEIGHT, &BishopVsKnightWeight, NULL },
+// Exchange sacrifice bundle (port of Maestro's Petrosian bundle)
+    { "Exchange_Imbalance", "Eval", UCISpin, 0, MAX_EXCHANGE_IMBALANCE, DEFAULT_EXCHANGE_IMBALANCE, &ExchangeImbalance, NULL },
+    { "Rookless_Ending", "Eval", UCISpin, 0, MAX_ROOKLESS_ENDING, DEFAULT_ROOKLESS_ENDING, &RooklessEnding, NULL },
 // Lazy Eval
 	{ "Lazy_Eval_Min", "Search", UCISpin, 1, MAX_LAZY_EVAL_MIN, DEFAULT_LAZY_EVAL_MIN, &LazyEvalMin, NULL },
 	{ "Lazy_Eval_Max", "Search", UCISpin, 1, MAX_LAZY_EVAL_MAX, DEFAULT_LAZY_EVAL_MAX, &LazyEvalMax, NULL },

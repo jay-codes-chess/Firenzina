@@ -155,6 +155,9 @@ static RAND Rand[MaxCPUs];
 #define RookLiftScore Score(RookLiftWeight, RookLiftWeight >> 1)
 #define RookQueenBatteryScore Score(BatteryWeight, BatteryWeight >> 1)
 #define BishopVsKnightScore Score(BishopVsKnightWeight, BishopVsKnightWeight >> 1)
+/* firenzina-jc: exchange sacrifice bundle (Petrosian bundle, from Maestro) */
+#define ExchangeImbalanceScore Score(ExchangeImbalance, ExchangeImbalance)
+#define RooklessEndingScore Score(0, RooklessEnding)
 
 #define BishopTrapValue Score(40, 40)
 #define BishopTrapGuardValue Score(40, 40)

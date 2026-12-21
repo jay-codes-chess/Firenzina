@@ -99,3 +99,16 @@ options `input.c`.
 
 Verified with the `eval` command: every term moves the static eval by the expected
 amount, and true-mirror symmetry still holds to the 1–2 cp the original colour tables had.
+
+Exchange sacrifice bundle (firenzina-jc, ported from Maestro)
+-------------------------------------------------------------
+Maestro's "Petrosian bundle" bring-up, added as two more UCI `Eval` options:
+
+| UCI option           | default | what it knows |
+|----------------------|---------|---------------|
+| `Exchange_Imbalance` | 20      | fires only on the exact exchange shape (minor balance ∓1 with major balance ±1, queens counted ×2): the side UP the exchange gets −20 cp and the sacrificer +20, so a rook-for-minor sac is priced honestly. Compensation itself still comes from the other eval terms. Maestro's `A_EXC = -20`. |
+| `Rookless_Ending`    | 200     | eg-only: queenless ending, 0 rooks vs 1 rook, and the rookless side has exactly one extra minor (R vs 1 minor) → −200 for that side. Waived when it has a passed pawn on the 6th rank or beyond (or a second extra minor). Maestro's `ROOKLESS_ENDING_EG = 200`. |
+
+Checked with `eval`: exchange position moves −20 (0 → 20 → 50 scales 456 → 436 → 406),
+rookless ending −175 (phase-scaled eg), and the term is correctly waived when the
+rookless side owns a 6th-rank passed pawn.

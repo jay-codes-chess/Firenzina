@@ -276,6 +276,12 @@ along with this program. If not, see http://www.gnu.org/licenses/.
 #define DEFAULT_BISHOP_VS_KNIGHT_WEIGHT 12 // bishop likes open positions, knight likes closed
 #define MAX_BISHOP_VS_KNIGHT_WEIGHT 64
 
+// firenzina-jc (Petrosian bundle, ported from Maestro): exchange sacrifice knowledge
+#define DEFAULT_EXCHANGE_IMBALANCE 20    // discount for the side up the exchange (R for minor)
+#define MAX_EXCHANGE_IMBALANCE 100
+#define DEFAULT_ROOKLESS_ENDING 200      // eg penalty: rookless side, R vs 1 minor, no queens
+#define MAX_ROOKLESS_ENDING 400
+
 #include "win-linux.h"
 #include "hash.h"
 
@@ -409,6 +415,8 @@ int KnightBlockadeWeight;
 int RookLiftWeight;
 int BatteryWeight;
 int BishopVsKnightWeight;
+int ExchangeImbalance;   // Petrosian bundle (from Maestro's A_EXC)
+int RooklessEnding;
 int SpaceWeight;
 int TropismWeight;
 int TempoBonus;
