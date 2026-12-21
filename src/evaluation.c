@@ -345,6 +345,20 @@ static void KingPawnBlack(typePos *Position, int matval, uint8 Token, typePawnEv
         }
     }
 
+/* firenzina-jc: king tropism — geometry between our attackers and the enemy king.
+   A queen/knight/rook four squares away joins an attack, one on the other wing does not. */
+static int KingTropism(uint64 attackers, int enemyKing)
+    {
+    int s, total = 0;
+    while (attackers)
+        {
+        s = BSF(attackers);
+        BitClear(s, attackers);
+        total += 14 - MAX(FileDistance(s, enemyKing), RankDistance(s, enemyKing));
+        }
+    return (total * TropismWeight) >> 4;
+    }
+
 void Eval(typePos *Position, int min, int max, int move, int depth)
     {
     typePawnEval *PawnPointer;
@@ -546,6 +560,13 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
     wOKxray = (~wBitboardP) &~bPatt;
     wGoodMinor = (wBitboardN | wBitboardB) & wPatt;
     bGoodMinor = (bBitboardN | bBitboardB) & bPatt;
+    // firenzina-jc: space — safe central squares in the enemy half (not pawn-controlled,
+    // not blocked by our own pawn) are room for our pieces; mirrored for Black.
+    if (SpaceWeight)
+        {
+        Value += POPCNT(SpaceMaskWhite & ~bPatt & ~wBitboardP) * SpaceSquare;
+        Value -= POPCNT(SpaceMaskBlack & ~wPatt & ~bBitboardP) * SpaceSquare;
+        }
     if (wPatt & bKatt)
         bKhit = HitP;
     else
@@ -675,6 +696,14 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
                 }
             if (bBitboardK & OpenFileW[b])
                 Value += RookHalfOpenKing;
+            }
+        // firenzina-jc: rook behind a passed pawn (own: Tarrasch; enemy: blockade from behind)
+        if (RookBehindPasser)
+            {
+            if ((PawnInfo->wPassedFiles & (1 << File(b))) && (wBitboardP & OpenFileW[b]))
+                Value += RookBehindOwnPassed;
+            if ((PawnInfo->bPassedFiles & (1 << File(b))) && (bBitboardP & OpenFileW[b]))
+                Value += RookBehindEnemyPassed;
             }
         if (SqSet[b] & wOutpost && (IsolatedFiles[File(b)] & InFrontW[Rank(b)] & bBitboardP) == 0)
             {
@@ -971,6 +1000,14 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
             }
         if (Rank(b) == R3 && (wBitboardP | wBitboardK) & Ranks123)
             Value -= Rook6thKingPawn;
+        // firenzina-jc: rook behind a passed pawn (mirror of the White term)
+        if (RookBehindPasser)
+            {
+            if ((PawnInfo->bPassedFiles & (1 << File(b))) && (bBitboardP & OpenFileB[b]))
+                Value -= RookBehindOwnPassed;
+            if ((PawnInfo->wPassedFiles & (1 << File(b))) && (wBitboardP & OpenFileB[b]))
+                Value -= RookBehindEnemyPassed;
+            }
         }
     bSafeMob |= wBitboardOcc ^ wBitboardP;
     U = bBitboardB;
@@ -1129,6 +1166,9 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
         ch >>= 3;
         ch <<= 16;
         }
+    // firenzina-jc: king tropism — our attackers standing near the enemy king join in
+    if (TropismWeight && wBitboardQ)
+        ch += KingTropism(wBitboardQ | wBitboardN | wBitboardR, bKs) << 16;
     Position->Dyn->wKdanger = (uint8)(((uint32)(ch * phase)) >> 23);
     Value -= ch;
     if ((~Position->Dyn->wAtt) &bKatt & wBitboardP)
@@ -1161,6 +1201,9 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
         ch >>= 3;
         ch <<= 16;
         }
+    // firenzina-jc: king tropism — our attackers standing near the enemy king join in
+    if (TropismWeight && bBitboardQ)
+        ch += KingTropism(bBitboardQ | bBitboardN | bBitboardR, wKs) << 16;
     Position->Dyn->bKdanger = (uint8)(((uint32)(ch * phase)) >> 23);
     Value += ch;
     if (wGoodAtt >= 2)
@@ -1287,6 +1330,13 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
             Value += (r & 1) ? adj : -adj;
             r >>= 1;
             }
+        }
+    // firenzina-jc: tempo — the side to move has the initiative (full in the middlegame,
+    // fading with the phase: phase is 32 with all the material on, 0 in the endgame)
+    if (TempoBonus)
+        {
+        int tempo = (TempoBonus * phase) >> 5;
+        Value += Position->wtm ? tempo : -tempo;
         }
     Position->Dyn->Value = Position->wtm ? Value : -Value;
     Position->Dyn->PositionalValue = Value - matval;

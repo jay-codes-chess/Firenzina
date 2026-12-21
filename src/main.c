@@ -88,6 +88,10 @@ void InitRootPosition()
 void InitGlobals()
     {
 // Eval Weights
+    RookBehindPasser = DEFAULT_ROOK_BEHIND_PASSER;
+    SpaceWeight = DEFAULT_SPACE_WEIGHT;
+    TropismWeight = DEFAULT_TROPISM_WEIGHT;
+    TempoBonus = DEFAULT_TEMPO_BONUS;
     DrawWeight = DEFAULT_DRAW_WEIGHT;
     KingSafetyWeight = DEFAULT_KING_SAFETY_WEIGHT; 
     MaterialWeight = DEFAULT_MATERIAL_WEIGHT;

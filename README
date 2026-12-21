@@ -55,3 +55,27 @@ Measured on an M1 Max (10 cores, ARM64 clang -O3):
   * single-thread search  ~4.3 Mnps  (depth 18 from the start position in 1.6 s)
   * 8 threads, 2 s movetime: depth 18, 20.9 Mnps
   * built-in `bench` (default 10 threads): 1.47 G nodes in 129 s = 11.4 Mnps
+
+
+Eval knowledge added in this fork (firenzina-jc)
+------------------------------------------------
+Four evaluation terms the original 2.4.1 xTreme has no knowledge of. Each is a UCI
+`Eval` option, so it can be switched off (weight 0) or tuned without a rebuild:
+
+| UCI option            | default | what it knows |
+|-----------------------|---------|---------------|
+| `Rook_Behind_Passer`  | 24      | Tarrasch's rule: a rook on the file of a passed pawn, behind it, is worth more — both for your own passer (+24 mg / +36 eg) and against an enemy one (blockade from behind, +12 / +24). |
+| `Space_Weight`        | 6       | per safe square (files c–f, ranks 2–4) not controlled by an enemy pawn and not blocked by your own pawn — more room for the pieces. Scored mg:eg 6:3. |
+| `Tropism_Weight`      | 4       | attacking pieces (Q/R/N) closer to the enemy king add to king danger: Σ (14 − Chebyshev distance) × w / 16, only when the attacker still has a queen. |
+| `Tempo_Bonus`         | 10      | the side to move has the initiative; scaled by game phase ((bonus × phase) >> 5), so it fades into the endgame. |
+
+Also new: an `eval` UCI command (`position fen …` then `eval`) that prints the static
+evaluation in centipawns from White's point of view — the engine had no way to show its
+static eval before, so the new terms could not be checked.
+
+Where the code lives: score macros in `evaluation.h` (`SpaceMaskWhite/Black`,
+`RookBehind*`, `SpaceSquare`), the terms in `evaluation.c` (space right after the pawn
+attack maps, rook terms inside both rook loops, tropism in both king-safety blocks, tempo
+just before the value is stored), globals + defaults in `fire.h` / `main.c`, options in
+`input.c`. Every term is mirrored for both colours; true-mirror symmetry holds to the
+1–2 cp the original colour tables already had.

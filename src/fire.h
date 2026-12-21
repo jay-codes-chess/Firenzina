@@ -252,6 +252,16 @@ along with this program. If not, see http://www.gnu.org/licenses/.
 #define DEFAULT_PST_WEIGHT 128           // Original: 100
 #define MAX_PST_WEIGHT 256
 
+// firenzina-jc (knowledge terms) — centipawns / small weights, all UCI-tunable
+#define DEFAULT_ROOK_BEHIND_PASSER 24    // rook behind a passed pawn, per rook
+#define MAX_ROOK_BEHIND_PASSER 128
+#define DEFAULT_SPACE_WEIGHT 6           // per safe central square beyond the 4th rank
+#define MAX_SPACE_WEIGHT 64
+#define DEFAULT_TROPISM_WEIGHT 4         // king tropism (attacker proximity to enemy king)
+#define MAX_TROPISM_WEIGHT 32
+#define DEFAULT_TEMPO_BONUS 10           // side to move has the initiative
+#define MAX_TEMPO_BONUS 64
+
 #include "win-linux.h"
 #include "hash.h"
 
@@ -378,6 +388,10 @@ bool WriteLog;
 #endif
 
 // Eval Weights
+int RookBehindPasser;   // firenzina-jc knowledge terms (see evaluation.c)
+int SpaceWeight;
+int TropismWeight;
+int TempoBonus;
 int DrawWeight;
 int KingSafetyWeight;
 int MaterialWeight;

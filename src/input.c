@@ -118,6 +118,11 @@ UCItype UCIOptions[256] =
     { "Pawn_Weight", "Eval", UCISpin, 1, MAX_PAWN_WEIGHT, DEFAULT_PAWN_WEIGHT, &PawnWeight, &PawnHashReset },
     { "Positional_Weight", "Eval", UCISpin, 1, MAX_POSITIONAL_WEIGHT, DEFAULT_POSITIONAL_WEIGHT, &PositionalWeight, NULL },
     { "PST_Weight", "Eval", UCISpin, 1, MAX_PST_WEIGHT, DEFAULT_PST_WEIGHT, &PSTWeight, NULL },
+// Knowledge terms (firenzina-jc fork)
+    { "Rook_Behind_Passer", "Eval", UCISpin, 0, MAX_ROOK_BEHIND_PASSER, DEFAULT_ROOK_BEHIND_PASSER, &RookBehindPasser, NULL },
+    { "Space_Weight", "Eval", UCISpin, 0, MAX_SPACE_WEIGHT, DEFAULT_SPACE_WEIGHT, &SpaceWeight, NULL },
+    { "Tropism_Weight", "Eval", UCISpin, 0, MAX_TROPISM_WEIGHT, DEFAULT_TROPISM_WEIGHT, &TropismWeight, NULL },
+    { "Tempo_Bonus", "Eval", UCISpin, 0, MAX_TEMPO_BONUS, DEFAULT_TEMPO_BONUS, &TempoBonus, NULL },
 // Lazy Eval
 	{ "Lazy_Eval_Min", "Search", UCISpin, 1, MAX_LAZY_EVAL_MIN, DEFAULT_LAZY_EVAL_MIN, &LazyEvalMin, NULL },
 	{ "Lazy_Eval_Max", "Search", UCISpin, 1, MAX_LAZY_EVAL_MAX, DEFAULT_LAZY_EVAL_MAX, &LazyEvalMax, NULL },
@@ -645,6 +650,16 @@ static void ParseInput(typePos *Position, char *I)
         }
     else if (!memcmp(I, "position", 8))
         InitPosition(Position, I + 9);
+    else if (!strcmp(I, "eval"))
+        {
+        // firenzina-jc: print the static evaluation of the current position (white POV)
+        memcpy(Position->DynRoot + 1, Position->Dyn, sizeof(typeDynamic));
+        Position->Dyn = Position->DynRoot + 1;
+        Position->height = 0;
+        Eval(Position, -ValueInfinity, ValueInfinity, 0, 0);
+        Send("info string eval %d cp\n",
+             Position->wtm ? Position->Dyn->Value : -Position->Dyn->Value);
+        }
     else if (!memcmp(I, "setoption name", 14))
         SetOption(I + 15);
     else if (!strcmp(I, "uci"))

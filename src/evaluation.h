@@ -128,6 +128,27 @@ static RAND Rand[MaxCPUs];
 #define xQoRhv Score(0, 0)
 #define xQoQhv Score(0, 0)
 
+/* ---- firenzina-jc fork: added positional knowledge -------------------------------
+   Four terms the original eval has no knowledge of. Each is a UCI option so it can be
+   turned off (weight 0) or tuned without a rebuild.
+
+   1. rook behind a passed pawn  — Tarrasch's rule. A rook is worth more standing on the
+      file of a passed pawn, behind it: it pushes the pawn and defends it. The same
+      geometry works against an enemy passer (blockade from behind).
+   2. space                      — safe squares on the 4 central files in the opponents'
+      half that are not controlled by an enemy pawn. More room = better pieces.
+   3. king tropism               — attacking pieces that stand close to the enemy king
+      take part in the attack; distant ones do not. Weighted by Chebyshev distance.
+   4. tempo                      — the side to move has the initiative (small midgame bonus).
+   -------------------------------------------------------------------------------- */
+#define SpaceMaskWhite 0x0000003C3C3C3C00ULL   /* files c-f, ranks 2-4 */
+#define SpaceMaskBlack 0x003C3C3C3C000000ULL   /* files c-f, ranks 5-7 */
+#define RookBehindOwnPassed Score(RookBehindPasser, RookBehindPasser + (RookBehindPasser >> 1))
+#define RookBehindEnemyPassed Score(RookBehindPasser >> 1, RookBehindPasser)
+#define SpaceSquare Score(SpaceWeight, SpaceWeight >> 1)
+/* NB: the tempo term is added after the mg/eg blend, when Value is a plain centipawn
+   int (not a packed Score) — scale it by the game phase instead. */
+
 #define BishopTrapValue Score(40, 40)
 #define BishopTrapGuardValue Score(40, 40)
 
