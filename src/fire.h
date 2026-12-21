@@ -53,6 +53,10 @@ along with this program. If not, see http://www.gnu.org/licenses/.
 #elif defined(__ANDROID__)
 #define boolean bool
 #define Plat "Android"
+#elif defined(__APPLE__) && defined(__aarch64__)
+#define Plat "macOS ARM64"
+#elif defined(__APPLE__)
+#define Plat "macOS x64"
 #else
 #define Plat "Linux 64"
 //#define LinuxLargePages

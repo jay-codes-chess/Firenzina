@@ -32,3 +32,26 @@ Added a new Firenzina logo based on a fragment of the classic portrait of Giovan
 by Domenico Ghirlandaio (public domain). Released on February 25, 2013, under 
 GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007.
  
+
+macOS / Apple Silicon port (added in the jay-codes-chess fork)
+-------------------------------------------------------------
+The original tree only builds on Windows and (via the NDK Makefile) Android.
+This fork adds a native macOS build with clang:
+
+    cd src
+    make -f Makefile.macos            # -> src/firenzina  (arm64 / x86_64)
+    make -f Makefile.macos LTO=1      # optional -flto link
+    make -f Makefile.macos clean
+
+What the port changed (all guarded by `#if defined(__APPLE__)`, upstream untouched):
+  * `utility.c` `GetSysInfo()`: CPU count from `sysctlbyname("hw.ncpu")` /
+    `sysconf(_SC_NPROCESSORS_ONLN)` instead of Linux `get_nprocs()`.
+  * `fire.h`: `Plat` string reports "macOS ARM64" / "macOS x64".
+  * UCI hygiene: the startup banner, "N CPUs found" and "using N threads" notices now
+    print as `info string …` lines instead of bare text, so strict GUIs
+    (python-chess, Arena, Nibbler) no longer log protocol junk.
+
+Measured on an M1 Max (10 cores, ARM64 clang -O3):
+  * single-thread search  ~4.3 Mnps  (depth 18 from the start position in 1.6 s)
+  * 8 threads, 2 s movetime: depth 18, 20.9 Mnps
+  * built-in `bench` (default 10 threads): 1.47 G nodes in 129 s = 11.4 Mnps

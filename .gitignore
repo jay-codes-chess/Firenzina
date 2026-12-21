@@ -161,3 +161,9 @@ pip-log.txt
 
 # Mac crap
 .DS_Store
+
+# --- macOS build artefacts (Makefile.macos) ---
+*.o
+src/firenzina
+src/benchmark_*.txt
+src/fire.cfg

@@ -147,6 +147,7 @@ uint32 NumericMove(typePos * , char *);
 void ErrorEnd(char *, ...);
 void ErrorFen(char *, ...);
 void Send(char *, ...);
+void SendInfo(char *, ...);
 char *Notate(uint32, char *);
 uint64 GetClock();
 uint64 ProcessClock();

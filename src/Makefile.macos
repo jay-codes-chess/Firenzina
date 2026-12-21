@@ -1,0 +1,38 @@
+# macOS build for Firenzina 2.4.1 xTreme (Apple Silicon / Intel).
+#
+#   make -f Makefile.macos            -> ./firenzina
+#   make -f Makefile.macos clean
+#   make -f Makefile.macos LTO=1      -> linked with -flto (a few % faster search)
+#
+# The original Makefile is an Android NDK cross-build; this one targets the host with
+# clang. Portability fixes live in utility.c (GetSysInfo: sysctlbyname for CPU count)
+# and fire.h (Plat string) — both guarded by #if defined(__APPLE__), so upstream
+# builds are untouched.
+
+CC      ?= clang
+BIN     ?= firenzina
+
+CFLAGS  ?= -O3 -std=c99 -DNDEBUG -DHAVE_STRUCT_TIMESPEC -DHasPopCNT -DHasPreFetch \
+           -fno-strict-aliasing -w
+ifeq ($(LTO),1)
+CFLAGS  += -flto
+LDFLAGS += -flto
+endif
+LIBS    := -lpthread -lm
+
+SRCS := $(wildcard *.c)
+OBJS := $(SRCS:.c=.o)
+
+all: $(BIN)
+
+$(BIN): $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $(OBJS) $(LIBS) $(LDFLAGS)
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+bench: $(BIN)
+	printf "uci\nisready\nsetoption name Max_Threads value 1\nbench\nquit\n" | ./$(BIN) | tail -8
+
+clean:
+	rm -f $(OBJS) $(BIN) *.o

@@ -298,6 +298,18 @@ void Send(char *fmt, ...)
     va_end(Value);
     fflush(stdout);
     }
+// Same as Send, but wrapped as a UCI "info string" line so strict GUIs (python-chess,
+// Arena, Nibbler) don't see the banner / thread notice as protocol junk.
+void SendInfo(char *fmt, ...)
+    {
+    va_list Value;
+    fputs("info string ", stdout);
+    va_start(Value, fmt);
+    vfprintf(stdout, fmt, Value);
+    va_end(Value);
+    fputc('\n', stdout);
+    fflush(stdout);
+    }
 void ErrorEnd(char *fmt, ...)
     {
     va_list Value;
@@ -366,7 +378,10 @@ void ShowBanner()
 		"compiled by " Compiler "\n"		
         "" __DATE__ " " __TIME__ "\n\n";
 
-    Send(startup_banner);
+    SendInfo("%s %s %s", Engine, Vers, Plat);
+    SendInfo("by %s", Author);
+    SendInfo("%s", Orig);
+    SendInfo("compiled by %s %s %s", Compiler, __DATE__, __TIME__);
     fflush(stdout);
 
 #ifdef Log
@@ -388,6 +403,16 @@ SYSTEM_INFO sysinfo;
 #elif defined(__ANDROID__)
 #include "cpu-features.h"
 NumCPUs = android_getCpuCount();
+#elif defined(__APPLE__)
+#include <sys/sysctl.h>
+    {
+    int ncpu = 0;
+    size_t len = sizeof(ncpu);
+    if (sysctlbyname("hw.ncpu", &ncpu, &len, NULL, 0) == 0)
+        NumCPUs = ncpu;
+    else
+        NumCPUs = (int) sysconf(_SC_NPROCESSORS_ONLN);
+    }
 #else
 #include <sys/sysinfo.h>
 NumCPUs = get_nprocs();
@@ -399,7 +424,7 @@ NumCPUs = get_nprocs();
 
     if(NumCPUs > 1)
 		{
-        Send("\n%d CPUs found\n", NumCPUs);
+        SendInfo("%d CPUs found", NumCPUs);
 
 #ifdef Log
 		if (WriteLog)
@@ -413,7 +438,7 @@ NumCPUs = get_nprocs();
 		}
     else
 		{
-        Send("\n%d CPU found\n", NumCPUs);
+        SendInfo("%d CPU found", NumCPUs);
 
 #ifdef Log
 		if (WriteLog)
@@ -448,7 +473,7 @@ NumCPUs = get_nprocs();
 
     if(NumThreads > 1)
 		{
-        Send("using %d threads\n\n", NumThreads);
+        SendInfo("using %d threads", NumThreads);
 
 #ifdef Log
 		if (WriteLog)
