@@ -51,6 +51,8 @@ along with this program. If not, see http://www.gnu.org/licenses/.
 #define KingAttPawn Score(0, 5)
 #define KingOO Score(5, 0)
 #define KingOOO Score(5, 0)
+/* firenzina-jc: wing pawn majority (3v2, 4v3 on one wing, not doubled) */
+#define MajorityBonus Score(MajorityWeight, MajorityWeight + (MajorityWeight >> 1))
 
 typedef struct
 	{

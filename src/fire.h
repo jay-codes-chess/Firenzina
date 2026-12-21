@@ -262,6 +262,20 @@ along with this program. If not, see http://www.gnu.org/licenses/.
 #define DEFAULT_TEMPO_BONUS 10           // side to move has the initiative
 #define MAX_TEMPO_BONUS 64
 
+// firenzina-jc (knowledge terms, round 2)
+#define DEFAULT_MAJORITY_WEIGHT 12       // per pawn of a clean wing majority (3v2, 4v3)
+#define MAX_MAJORITY_WEIGHT 64
+#define DEFAULT_RIM_KNIGHT_WEIGHT 12     // knight on the a/h file: "a knight on the rim is dim"
+#define MAX_RIM_KNIGHT_WEIGHT 64
+#define DEFAULT_KNIGHT_BLOCKADE_WEIGHT 20 // knight sitting in front of an enemy passed pawn
+#define MAX_KNIGHT_BLOCKADE_WEIGHT 64
+#define DEFAULT_ROOK_LIFT_WEIGHT 15      // rook on the third rank of an open/semi-open file
+#define MAX_ROOK_LIFT_WEIGHT 64
+#define DEFAULT_BATTERY_WEIGHT 10        // rook + queen doubled on a file
+#define MAX_BATTERY_WEIGHT 64
+#define DEFAULT_BISHOP_VS_KNIGHT_WEIGHT 12 // bishop likes open positions, knight likes closed
+#define MAX_BISHOP_VS_KNIGHT_WEIGHT 64
+
 #include "win-linux.h"
 #include "hash.h"
 
@@ -389,6 +403,12 @@ bool WriteLog;
 
 // Eval Weights
 int RookBehindPasser;   // firenzina-jc knowledge terms (see evaluation.c)
+int MajorityWeight;
+int RimKnightWeight;
+int KnightBlockadeWeight;
+int RookLiftWeight;
+int BatteryWeight;
+int BishopVsKnightWeight;
 int SpaceWeight;
 int TropismWeight;
 int TempoBonus;

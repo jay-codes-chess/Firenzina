@@ -89,6 +89,12 @@ void InitGlobals()
     {
 // Eval Weights
     RookBehindPasser = DEFAULT_ROOK_BEHIND_PASSER;
+    MajorityWeight = DEFAULT_MAJORITY_WEIGHT;
+    RimKnightWeight = DEFAULT_RIM_KNIGHT_WEIGHT;
+    KnightBlockadeWeight = DEFAULT_KNIGHT_BLOCKADE_WEIGHT;
+    RookLiftWeight = DEFAULT_ROOK_LIFT_WEIGHT;
+    BatteryWeight = DEFAULT_BATTERY_WEIGHT;
+    BishopVsKnightWeight = DEFAULT_BISHOP_VS_KNIGHT_WEIGHT;
     SpaceWeight = DEFAULT_SPACE_WEIGHT;
     TropismWeight = DEFAULT_TROPISM_WEIGHT;
     TempoBonus = DEFAULT_TEMPO_BONUS;

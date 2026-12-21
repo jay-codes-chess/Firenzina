@@ -254,6 +254,26 @@ static int BlackKingDanger(typePos *Position, int bKs)
     v += e;
     return v;
     }
+/* firenzina-jc: wing pawn majority (3v2, 4v3 on one wing) — a long-term asset: the
+   spare pawn can be advanced to create a passed pawn (minority attack on the other wing).
+   Returns the majority size, or 0 when the wing is doubled or the enemy has no pawns
+   there at all (no enemy pawns = passers, already scored by the passed-pawn code). */
+static int WingMajority(uint64 mine, uint64 theirs, int f1, int f2)
+    {
+    int f, m = 0, t = 0, c;
+    for (f = f1; f <= f2; f++)
+        {
+        c = POPCNT(mine & FileArray[f]);
+        if (c > 1)
+            return 0;
+        m += c;
+        t += POPCNT(theirs & FileArray[f]);
+        }
+    if (t == 0 || m <= t)
+        return 0;
+    return m - t;
+    }
+
 void PawnEval(typePos *Position, typePawnEval *Result)
     {
     int c, Value = 0, B, DistanceWhiteKing, DistanceBlackKing, BestWhiteKingDistance, BestBlackKingDistance;
@@ -547,6 +567,14 @@ void PawnEval(typePos *Position, typePawnEval *Result)
         Value -= KingOO;
     if (Position->Dyn->oo & 8)
         Value -= KingOOO;
+    // firenzina-jc: wing majorities (queenside a-c, kingside f-h), both colours
+    if (MajorityWeight)
+        {
+        Value += WingMajority(wBitboardP, bBitboardP, FA, FC) * MajorityBonus;
+        Value += WingMajority(wBitboardP, bBitboardP, FF, FH) * MajorityBonus;
+        Value -= WingMajority(bBitboardP, wBitboardP, FA, FC) * MajorityBonus;
+        Value -= WingMajority(bBitboardP, wBitboardP, FF, FH) * MajorityBonus;
+        }
 	v1 = (sint16)(Value & 0xffff);
 	v2 = (v1 < 0) + (sint16)((Value >> 16) & 0xffff);
 	v1 = (v1 * PawnWeight) >> 7;

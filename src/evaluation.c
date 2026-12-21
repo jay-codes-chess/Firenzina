@@ -705,6 +705,15 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
             if ((PawnInfo->bPassedFiles & (1 << File(b))) && (bBitboardP & OpenFileW[b]))
                 Value += RookBehindEnemyPassed;
             }
+        // firenzina-jc: the rook lift — a rook on the third rank (files without our own
+        // pawns) is the classic attacking square: it swings across to the open wing
+        if (RookLiftWeight && Rank(b) == R3 && !(wBitboardP & FileArray[File(b)]))
+            Value += RookLiftScore;
+        // firenzina-jc: rook + queen doubled on a file (battery): two heavy pieces on one
+        // file are worth more than the sum of their separate files
+        if (BatteryWeight && (wBitboardQ & FileArray[File(b)])
+            && !(wBitboardP & FileArray[File(b)]))
+            Value += RookQueenBatteryScore;
         if (SqSet[b] & wOutpost && (IsolatedFiles[File(b)] & InFrontW[Rank(b)] & bBitboardP) == 0)
             {
             if (wBitboardP & AttPw[b])
@@ -811,6 +820,14 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
         if (A &(wKatt | wBitboardK))
             Value += NguardK;
         MobValue += MobN(A & wSafeMob, InFrontW[Rank(b)]);
+        // firenzina-jc: "a knight on the rim is dim" — an edge-file knight loses half its board
+        if (RimKnightWeight && (File(b) == FA || File(b) == FH))
+            Value -= RimKnightPenalty;
+        // firenzina-jc: a knight blockading an enemy passed pawn is the perfect blockader:
+        // the pawn cannot chase it and the knight cannot be attacked from the front
+        if (KnightBlockadeWeight && Rank(b) >= R3 && Position->sq[b - 8] == bEnumP
+            && (PawnInfo->bPassedFiles & (1 << File(b))))
+            Value += KnightBlockadeScore;
         if (Rank(b) <= R4 && Position->sq[b + 24] == bEnumP)
             Value -= Score(R5 - Rank(b), R5 - Rank(b));
         if (A &(~bPatt) & bBitboardP)
@@ -1008,6 +1025,12 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
             if ((PawnInfo->wPassedFiles & (1 << File(b))) && (wBitboardP & OpenFileB[b]))
                 Value -= RookBehindEnemyPassed;
             }
+        // firenzina-jc: mirror of the rook lift and the rook+queen battery terms
+        if (RookLiftWeight && Rank(b) == R6 && !(bBitboardP & FileArray[File(b)]))
+            Value -= RookLiftScore;
+        if (BatteryWeight && (bBitboardQ & FileArray[File(b)])
+            && !(bBitboardP & FileArray[File(b)]))
+            Value -= RookQueenBatteryScore;
         }
     bSafeMob |= wBitboardOcc ^ wBitboardP;
     U = bBitboardB;
@@ -1091,6 +1114,12 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
         if (A &(bKatt | bBitboardK))
             Value -= NguardK;
         MobValue -= MobN(A & bSafeMob, InFrontB[Rank(b)]);
+        // firenzina-jc: mirror of the two knight terms (rim penalty, blockade bonus)
+        if (RimKnightWeight && (File(b) == FA || File(b) == FH))
+            Value += RimKnightPenalty;
+        if (KnightBlockadeWeight && Rank(b) <= R6 && Position->sq[b + 8] == wEnumP
+            && (PawnInfo->wPassedFiles & (1 << File(b))))
+            Value -= KnightBlockadeScore;
         if (Rank(b) >= R5 && Position->sq[b - 24] == wEnumP)
             Value += Score(Rank(b) - R4, Rank(b) - R4);
         if (A &(~wPatt) & wBitboardP)
@@ -1291,6 +1320,23 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
             if (rank == R2 && bBitboardQ & OpenFileB[b])
                 Value += Queen7thEnd;
             Value -= RankQueenEnd[7 - rank];
+            }
+        }
+    // firenzina-jc: bishop vs knight — the bishop is the better piece when the pawns are
+    // traded off (open lines for its long range), the knight when the position is closed.
+    // Scored only when the minors really are a clean single bishop against a single knight.
+    if (BishopVsKnightWeight)
+        {
+        int pawns = POPCNT(wBitboardP | bBitboardP);
+        int shape = (pawns <= 10) ? 1 : (pawns >= 15) ? -1 : 0;
+        if (shape)
+            {
+            if (POPCNT(wBitboardB) == 1 && !wBitboardN
+                && POPCNT(bBitboardN) == 1 && !bBitboardB)
+                Value += shape * BishopVsKnightScore;
+            if (POPCNT(bBitboardB) == 1 && !bBitboardN
+                && POPCNT(wBitboardN) == 1 && !wBitboardB)
+                Value -= shape * BishopVsKnightScore;
             }
         }
     end = (sint16)(Value & 0xffff);

@@ -149,6 +149,13 @@ static RAND Rand[MaxCPUs];
 /* NB: the tempo term is added after the mg/eg blend, when Value is a plain centipawn
    int (not a packed Score) — scale it by the game phase instead. */
 
+/* firenzina-jc, round 2 — more positional knowledge */
+#define RimKnightPenalty Score(RimKnightWeight, RimKnightWeight >> 1)
+#define KnightBlockadeScore Score(KnightBlockadeWeight, KnightBlockadeWeight + (KnightBlockadeWeight >> 1))
+#define RookLiftScore Score(RookLiftWeight, RookLiftWeight >> 1)
+#define RookQueenBatteryScore Score(BatteryWeight, BatteryWeight >> 1)
+#define BishopVsKnightScore Score(BishopVsKnightWeight, BishopVsKnightWeight >> 1)
+
 #define BishopTrapValue Score(40, 40)
 #define BishopTrapGuardValue Score(40, 40)
 

@@ -79,3 +79,23 @@ attack maps, rook terms inside both rook loops, tropism in both king-safety bloc
 just before the value is stored), globals + defaults in `fire.h` / `main.c`, options in
 `input.c`. Every term is mirrored for both colours; true-mirror symmetry holds to the
 1–2 cp the original colour tables already had.
+
+Eval knowledge, round 2 (firenzina-jc)
+--------------------------------------
+Six more UCI-tunable `Eval` options:
+
+| UCI option          | default | what it knows |
+|---------------------|---------|---------------|
+| `Pawn_Majority`     | 12      | per pawn of a clean wing majority (3v2, 4v3 on a-c or f-h) with no doubled pawn in the wing and enemy pawns present there; 12 mg / 18 eg. |
+| `Rim_Knight`        | 12      | "a knight on the rim is dim" — knight on the a- or h-file: −12 mg / −6 eg. |
+| `Knight_Blockade`   | 20      | knight sitting directly in front of an enemy passed pawn (the pawn can't chase it): +20 / +30. |
+| `Rook_Lift`         | 15      | rook on its third rank on a file with no own pawns (the classic rook lift): +15 / +7. |
+| `Rook_Queen_Battery`| 10      | rook and queen doubled on a file with no own pawn on it: +10 / +5. |
+| `Bishop_Vs_Knight`  | 12      | bishop vs knight when the minors are a clean 1-vs-1: ≤10 pawns → bishop +12, ≥15 pawns → knight +12. |
+
+Where: majority in `pawn_eval.c` (`WingMajority`) + `pawn_eval.h`; rim knight, blockade,
+rook lift, battery and bishop-vs-knight in `evaluation.c`; defaults `fire.h` / `main.c`;
+options `input.c`.
+
+Verified with the `eval` command: every term moves the static eval by the expected
+amount, and true-mirror symmetry still holds to the 1–2 cp the original colour tables had.
