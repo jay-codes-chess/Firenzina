@@ -1446,6 +1446,35 @@ void Eval(typePos *Position, int min, int max, int move, int depth)
     end = (sint16)(Value & 0xffff);
     open = (end < 0) + (sint16)((Value >> 16) & 0xffff);
     antiphase = 32 - phase;
+    // firenzina-jc: endgame scale factor (Weiss ScaleFactor). The eg half of the eval is
+    // scaled down when the stronger side has few pawns (128 - (8-pawns)^2), another 20
+    // when all its pawns are on one wing, and hard-capped for opposite-coloured bishops
+    // (drawish: x64 with bare bishops, x96 with one more piece each).
+    if (EndgameScaleWeight)
+        {
+        int blend = open * phase + end * antiphase;
+        uint64 sp = (blend > 0) ? wBitboardP : bBitboardP;
+        int x = 8 - POPCNT(sp), scale;
+        if (x < 0) x = 0;
+        scale = 128 - x * x;
+        if (!(sp & ScaleQueenSide) || !(sp & ScaleKingSide))
+            scale -= 20;
+        if (scale < 32) scale = 32;
+        {
+        int wNon = POPCNT(wBitboardN | wBitboardB | wBitboardR | wBitboardQ);
+        int bNon = POPCNT(bBitboardN | bBitboardB | bBitboardR | bBitboardQ);
+        if (wNon <= 2 && bNon <= 2 && wNon == bNon
+            && POPCNT(wBitboardB) == 1 && POPCNT(bBitboardB) == 1
+            && POPCNT((wBitboardB | bBitboardB) & Black) == 1)
+            {
+            int ocb = (wNon == 1) ? 64 : 96;
+            if (ocb < scale) scale = ocb;
+            }
+        }
+        /* weight 16 = Weiss's scale verbatim, 0 = off, in between = partial */
+        scale = 128 - ((128 - scale) * EndgameScaleWeight) / 16;
+        end = (end * scale) / 128;
+        }
     Value = end * antiphase + open * phase;
     Value = (((Value >> 5) * PositionalWeight) >> 7) + matval;
     Value = (Value * Token) >> 7;

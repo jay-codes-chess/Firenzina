@@ -141,6 +141,8 @@ static RAND Rand[MaxCPUs];
       take part in the attack; distant ones do not. Weighted by Chebyshev distance.
    4. tempo                      — the side to move has the initiative (small midgame bonus).
    -------------------------------------------------------------------------------- */
+#define ScaleQueenSide 0x0F0F0F0F0F0F0F0FULL   /* files a-d, for the Weiss wing scaling */
+#define ScaleKingSide  0xF0F0F0F0F0F0F0F0ULL   /* files e-h */
 #define SpaceMaskWhite 0x0000003C3C3C3C00ULL   /* files c-f, ranks 2-4 */
 #define SpaceMaskBlack 0x003C3C3C3C000000ULL   /* files c-f, ranks 5-7 */
 #define RookBehindOwnPassed Score(RookBehindPasser, RookBehindPasser + (RookBehindPasser >> 1))

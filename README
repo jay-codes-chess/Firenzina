@@ -134,3 +134,14 @@ Weiss ports (firenzina-jc, from TerjeKir/weiss evaluate.c)
 Confirmed firing with `eval`: phalanx c5+d5 +167, support c3-by-b2 +23, push threat b5->b6
 hitting Nc7 +3, Ne2 behind e3 +23, open-king position (13 lines vs 3) -26. Mirror symmetry
 unchanged (1-2 cp pre-existing residue).
+
+Weiss ports, part 2
+-------------------
+| UCI option         | default | what it knows |
+|--------------------|---------|---------------|
+| `Pawn_Doubled_Gap` | 16      | Weiss PawnDoubled2 (S(-10,-25)): a doubled pawn with a one-square gap — the pair can never defend each other. Adjacent doubled pairs are already scored by the Ippolit doubled terms. |
+| `Endgame_Scale`    | 16      | Weiss ScaleFactor, applied to the eg half of the eval: ×(128 − (8−pawns)^2)/128 for the stronger side's pawn count, −20 more if all its pawns are on one wing, capped at 96/64 for opposite-coloured bishops (64 when only the bishops are left). Weight 16 = verbatim, 0 = off, in between = partial. |
+
+Verified with `eval`: gap-doubled c4+c2 −16 (adjacent c3+c2 untouched); scale fires on
+endgames (3v3 all on the a–c wing −37, R+1P ending −9, OCB ending rescaled) and stays
+neutral with pawns on both wings.

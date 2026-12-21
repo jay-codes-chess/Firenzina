@@ -567,6 +567,15 @@ void PawnEval(typePos *Position, typePawnEval *Result)
         Value -= KingOO;
     if (Position->Dyn->oo & 8)
         Value -= KingOOO;
+    // firenzina-jc: doubled pawn with a gap (Weiss PawnDoubled2) — a pawn and another two
+    // ranks behind it on the same file can never defend each other: worse than a
+    // side-by-side doubled pair.
+    if (DoubledGapWeight)
+        {
+        int a = (10 * DoubledGapWeight) >> 4, e = (25 * DoubledGapWeight) >> 4;
+        Value -= POPCNT(wBitboardP & (wBitboardP << 16)) * Score(a, e);
+        Value += POPCNT(bBitboardP & (bBitboardP >> 16)) * Score(a, e);
+        }
     // firenzina-jc: pawn phalanx (Weiss) — two pawns side by side on the same rank hold
     // each other up; the further the pair has advanced, the stronger it is.
     if (PhalanxWeight)

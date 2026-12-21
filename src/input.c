@@ -139,6 +139,8 @@ UCItype UCIOptions[256] =
     { "Push_Threat", "Eval", UCISpin, 0, MAX_PUSH_THREAT_WEIGHT, DEFAULT_PUSH_THREAT_WEIGHT, &PushThreatWeight, NULL },
     { "NB_Behind_Pawn", "Eval", UCISpin, 0, MAX_NB_BEHIND_PAWN_WEIGHT, DEFAULT_NB_BEHIND_PAWN_WEIGHT, &NBBehindPawnWeight, NULL },
     { "King_Line", "Eval", UCISpin, 0, MAX_KING_LINE_WEIGHT, DEFAULT_KING_LINE_WEIGHT, &KingLineWeight, NULL },
+    { "Pawn_Doubled_Gap", "Eval", UCISpin, 0, MAX_DOUBLED_GAP_WEIGHT, DEFAULT_DOUBLED_GAP_WEIGHT, &DoubledGapWeight, NULL },
+    { "Endgame_Scale", "Eval", UCISpin, 0, MAX_ENDGAME_SCALE_WEIGHT, DEFAULT_ENDGAME_SCALE_WEIGHT, &EndgameScaleWeight, NULL },
 // Lazy Eval
 	{ "Lazy_Eval_Min", "Search", UCISpin, 1, MAX_LAZY_EVAL_MIN, DEFAULT_LAZY_EVAL_MIN, &LazyEvalMin, NULL },
 	{ "Lazy_Eval_Max", "Search", UCISpin, 1, MAX_LAZY_EVAL_MAX, DEFAULT_LAZY_EVAL_MAX, &LazyEvalMax, NULL },

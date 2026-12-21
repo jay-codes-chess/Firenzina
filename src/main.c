@@ -103,6 +103,8 @@ void InitGlobals()
     PushThreatWeight = DEFAULT_PUSH_THREAT_WEIGHT;
     NBBehindPawnWeight = DEFAULT_NB_BEHIND_PAWN_WEIGHT;
     KingLineWeight = DEFAULT_KING_LINE_WEIGHT;
+    DoubledGapWeight = DEFAULT_DOUBLED_GAP_WEIGHT;
+    EndgameScaleWeight = DEFAULT_ENDGAME_SCALE_WEIGHT;
     SpaceWeight = DEFAULT_SPACE_WEIGHT;
     TropismWeight = DEFAULT_TROPISM_WEIGHT;
     TempoBonus = DEFAULT_TEMPO_BONUS;

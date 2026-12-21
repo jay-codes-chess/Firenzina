@@ -295,6 +295,10 @@ along with this program. If not, see http://www.gnu.org/licenses/.
 #define MAX_NB_BEHIND_PAWN_WEIGHT 64
 #define DEFAULT_KING_LINE_WEIGHT 16      // open queen-lines leaving the king
 #define MAX_KING_LINE_WEIGHT 64
+#define DEFAULT_DOUBLED_GAP_WEIGHT 16    // Weiss PawnDoubled2: doubled pawn with a one-square gap
+#define MAX_DOUBLED_GAP_WEIGHT 64
+#define DEFAULT_ENDGAME_SCALE_WEIGHT 16  // Weiss ScaleFactor: pawn-count / one-wing / OCB scaling
+#define MAX_ENDGAME_SCALE_WEIGHT 16
 
 #include "win-linux.h"
 #include "hash.h"
@@ -437,6 +441,8 @@ int SupportWeight;
 int PushThreatWeight;
 int NBBehindPawnWeight;
 int KingLineWeight;
+int DoubledGapWeight;
+int EndgameScaleWeight;
 int SpaceWeight;
 int TropismWeight;
 int TempoBonus;
